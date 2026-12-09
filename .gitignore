@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+/PLAN.md
+/planning/
+.DS_Store
+
+/work/
+.env
+.env.*
+outputs/milestone-1/**/.cypherlite.writer

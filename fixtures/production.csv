@@ -1,0 +1,4 @@
+ticket,output,yes_input,no_input
+A,PREMIX-4,SPICE-17,SPICE-18
+B,BLEND-8,PREMIX-4,SPICE-18
+C,BLEND-9,SPICE-17,SPICE-18

@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-ticket drill · Recall Relay</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#f6f5ef; --panel:#fffefa; --ink:#17372f; --muted:#51645a;
+  --line:#c4cec2; --soft:#e8eee3; --amber:#ffd277; --rust:#99401c;
+  --display:"Iowan Old Style",Georgia,serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+* { box-sizing:border-box }
+[hidden],#register:not(.played) .panel { display:none!important }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+main,header>div { width:min(1120px,calc(100% - 64px)); margin:auto }
+main { padding-bottom:64px }
+header { border-bottom:1px solid var(--line) }
+header>div { min-height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px }
+header b { display:flex; align-items:center; gap:12px; font:600 24px var(--display) }
+header small,.note,code,.intro { color:var(--muted) }
+.mark { width:24px; height:22px; display:inline-block; border:2px solid var(--ink); border-radius:2px; position:relative; transform:skewY(-8deg) }
+.mark:before,.mark:after { content:""; position:absolute; height:2px; width:14px; left:3px; top:6px; background:var(--ink) }
+.mark:after { top:12px; width:8px }
+h1,h2,h3,h4,p,figure { margin:0 }
+h1,h2 { font-family:var(--display); font-weight:500; letter-spacing:-.035em; text-wrap:balance }
+h1 { font-size:clamp(42px,4.6vw,68px); line-height:1.02; max-width:16ch }
+h2 { font-size:clamp(30px,3vw,42px); line-height:1.13 }
+h3 { font-size:18px; margin:16px 0 8px }
+.briefing { display:grid; grid-template-columns:1.12fr 1fr; gap:clamp(24px,5vw,80px); align-items:center; padding:36px 0; border-bottom:1px solid var(--line); margin-bottom:24px }
+.intro { max-width:55ch; margin:12px 0 16px }
+button,select,.start { color:var(--ink); font:inherit; border:1px solid #819286; border-radius:5px; background:var(--panel); padding:8px 14px; min-height:40px; cursor:pointer }
+a.start,#replay { display:inline-flex; gap:24px; align-items:center; background:var(--ink); color:white; border-color:var(--ink); text-decoration:none; font-weight:600 }
+a.start:hover,#replay:hover { background:#294d3d }
+:focus-visible { outline:3px solid var(--rust); outline-offset:3px }
+.manifest { padding:20px 24px 16px; border-radius:8px; background:#1b4036; color:#fffef4; min-width:0 }
+.manifest figcaption { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; padding-bottom:12px; border-bottom:1px solid #638070 }
+.manifest figcaption b { font:500 25px var(--display) }
+.manifest figcaption span,.manifest p { font-size:13px; color:#dae5d8 }
+.lane { display:grid; grid-template-columns:minmax(80px,auto) 1fr; align-items:center; gap:12px; border-bottom:1px solid #496c5b; padding:12px 0 }
+.lane b,.lane li { font:600 13px/1.4 var(--mono); overflow-wrap:anywhere }
+.lane ul { margin:0; padding:0 0 0 12px; list-style:none; display:flex; flex-wrap:wrap; gap:6px; border-left:2px solid #8ca992 }
+.lane li { padding:4px 7px; background:#315448; color:#edf4e9; border:1px solid #648371; border-radius:3px }
+.lane .focus-line { color:#392f1e; background:var(--amber); border-color:var(--amber) }
+.manifest p { margin-top:12px }
+fieldset { min-width:0; margin:0; border:0; padding:0 }
+legend,.tickets caption { text-align:left; font-size:17px; font-weight:650; padding:0 0 8px }
+input[type=radio] { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+.selectors,.answers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.selectors label { display:grid; grid-template-columns:1fr auto; align-items:center; padding:12px 16px; border:1px solid var(--line); border-radius:5px; background:var(--panel); cursor:pointer; min-width:0 }
+.selectors label span,.selectors label b,.selectors label code { grid-column:1 }
+.selectors label span { color:var(--muted); font-size:14px }
+.selectors label b { font:600 21px/1.5 var(--mono); overflow-wrap:anywhere }
+.selectors label::after { content:""; grid-area:1/2/4/3; width:16px; height:16px; border:1px solid #77897c; border-radius:50% }
+#before:checked ~ .selectors [for=before],#after:checked ~ .selectors [for=after] { background:var(--soft); border-color:var(--ink); box-shadow:inset 3px 0 var(--ink) }
+#before:checked ~ .selectors [for=before]::after,#after:checked ~ .selectors [for=after]::after { background:var(--ink); box-shadow:inset 0 0 0 3px var(--soft) }
+#before:focus-visible ~ .selectors [for=before],#after:focus-visible ~ .selectors [for=after] { outline:3px solid var(--rust); outline-offset:3px }
+code { font:13px/1.5 var(--mono); overflow-wrap:anywhere }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+th,td { text-align:left; border-bottom:1px solid var(--line); padding:8px 12px; overflow-wrap:anywhere }
+thead th { font-size:13px; font-weight:500; color:var(--muted); background:#ecefe7; border-top:1px solid var(--line) }
+.tickets { margin:20px 0 24px; background:var(--panel) }
+.tickets tbody { font:14px/1.4 var(--mono) }
+.tickets tr.requested { background:#f7efd9; box-shadow:inset 3px 0 #a36a20 }
+.decision { border-top:2px solid var(--ink); padding:20px 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:24px; align-items:start }
+#ticket-register { scroll-margin:16px }
+.decision-guide { color:var(--muted); font-size:14px; margin-top:8px; max-width:48ch }
+#pairs { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px }
+#pairs button { font:600 17px var(--mono); padding:12px 20px; border-style:dashed }
+button:hover { background:var(--soft) }
+#pairs button[aria-pressed=true] { background:var(--ink); color:white; border-style:solid; border-color:var(--ink) }
+#reading { min-width:0; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--ink); border-radius:4px; padding:20px }
+#pair-summary,.field-label { font-weight:600 }
+#explore,#proof-controls { margin-top:16px }
+.field-label,select { display:block }
+select { max-width:100%; margin:6px 0 }
+#proof-controls select { display:inline-block }
+#register.answered #pair-summary,#register.answered .potential-route,#register.answered #overview-heading { display:none }
+#worst-case { margin:8px 0; font-size:14px }
+.result-counts { display:grid; grid-template-columns:1fr 1fr; gap:16px; border-bottom:1px solid var(--line); padding-bottom:12px }
+#ticket-comparison { margin:12px 0 4px }
+#ticket-comparison table { font-size:14px }
+#ticket-comparison th,#ticket-comparison td { padding:6px 10px }
+#ticket-comparison p { margin:10px 12px }
+#verdict { margin-top:10px; font-size:15px; font-weight:600 }
+.result-counts small,.result-counts strong { display:block }
+.result-counts small { color:var(--muted) }
+.result-counts strong { font:500 clamp(26px,3vw,40px)/1.2 var(--display); font-variant-numeric:tabular-nums }
+.shipment-list>div { padding:8px 0; display:flex; justify-content:space-between; align-items:baseline; gap:8px; border-bottom:1px solid var(--line) }
+.shipment-list b { font-size:14px; font-weight:550 }
+.shipment-list span { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:4px; color:var(--muted); font-size:14px }
+.shipment-list button { font:600 13px var(--mono); min-height:32px; padding:4px 8px }
+#why,#known { color:var(--muted); margin-top:10px; font-size:14px }
+#proof { margin-top:12px; border-top:1px solid var(--line) }
+#proof article { margin:12px 0; border-left:3px solid #8ca992; padding-left:12px }
+#proof ol { padding-left:20px }
+#proof .record { padding:4px 0; overflow-wrap:anywhere }
+.panel { display:none; padding-bottom:12px }
+#before:checked ~ .original,#after:checked ~ .corrected { display:block }
+.route,.scores { display:flex; flex-wrap:wrap; list-style:none; margin:0; padding:0; gap:8px }
+.route li,.scores li { flex:1 1 132px; padding:12px; background:var(--panel); border-top:2px solid var(--line); min-width:0; overflow-wrap:anywhere }
+.route b,.route small,.route code { display:block }
+.route b { font:600 18px/1.5 var(--mono) }
+.scores li { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+.scores strong { font:600 24px var(--display) }
+.scores small { color:var(--muted) }
+.note { margin:6px 0; font-size:13px }
+details { margin-top:8px; border:1px solid var(--line); border-radius:4px; background:var(--panel) }
+summary { padding:8px 12px; font-weight:600; cursor:pointer }
+details p,#proof .record { margin:4px 12px 8px }
+#replay { margin:12px 0 20px }
+.outcomes { border-top:1px solid var(--line); padding-top:20px }
+.outcomes>p { margin:8px 0 }
+@media(prefers-reduced-motion:no-preference) {
+  .focus-line,#proof:not([hidden]),#result:not([hidden]) { animation:appear 220ms ease-out }
+  @keyframes appear { from { opacity:.65; transform:translateY(2px) } }
+}
+@media(max-width:760px) {
+  main,header>div { width:calc(100% - 32px) }
+  .briefing,.decision { grid-template-columns:1fr; gap:16px }
+  .briefing { padding:24px 0; margin-bottom:16px }
+  .manifest { padding:16px }
+  .decision { padding:16px 0 }
+}
+@media(max-width:480px) {
+  body { font-size:15px }
+  header>div { min-height:52px }
+  h1 { font-size:38px }
+  .selectors { gap:6px }
+  .selectors label { padding:8px; column-gap:4px }
+  .selectors label b { font-size:17px }
+  .selectors label code { font-size:11px }
+  .selectors label::after { width:12px; height:12px; grid-row:1 }
+  .tickets th,.tickets td { padding:8px 5px; font-size:12px }
+  .answers { grid-template-columns:1fr }
+  #reading { padding:12px }
+}
+</style>
+</head>
+<body>
+<header><div><b><i class="mark" aria-hidden="true"></i>Recall Relay</b><small>Fictional recall exercise</small></div></header>
+<main>
+<div class="briefing">
+<div class="brief-copy">
+<h1>Which two tickets would you request?</h1>
+<p class="intro">${flag_brief} You can retrieve two production tickets. Which pair tells you the most about where the flagged lot went, even in the worst case?</p>
+<a class="start" href="#ticket-register">Review the tickets <span aria-hidden="true">↓</span></a>
+</div>
+<figure class="manifest">
+<figcaption><b>Shipping manifest</b><span id="register-name"></span></figcaption>
+<div id="lanes"></div>
+<p id="manifest"></p>
+</figure>
+</div>
+<fieldset id="register">
+<legend>Shipping record for ${shipment}</legend>
+<input type="radio" name="register" id="before" checked aria-controls="original-trace">
+<input type="radio" name="register" id="after" aria-controls="corrected-trace">
+<div class="selectors">
+<label for="before"><span>Original register</span><b>${old_lot}</b><code>${old_row}</code></label>
+<label for="after"><span>Corrected register</span><b>${new_lot}</b><code>${new_row}</code></label>
+</div>
+<table class="tickets">
+<caption id="ticket-register" tabindex="-1">Production tickets</caption>
+<thead><tr><th scope="col">Ticket</th><th scope="col">Batch</th><th scope="col">Input if yes</th><th scope="col">Input if no</th></tr></thead>
+<tbody>${briefs}</tbody>
+</table>
+<div class="decision">
+<div>
+<h2 id="choose" tabindex="-1">Choose a pair</h2>
+<p class="decision-guide">A shipment is settled once you can link it to a flagged lot or rule that link out.</p>
+<div id="pairs" role="group" aria-label="Ticket pairs"></div>
+<noscript>Enable JavaScript in your browser to play the offline drill.</noscript>
+<div id="explore" hidden>
+<label class="field-label" id="answer-label" for="answers">Ticket answers</label>
+<select id="answers"></select>
+</div>
+</div>
+<div id="reading" hidden>
+<p id="pair-summary" role="status"></p>
+<div id="result" aria-live="polite" hidden>
+<div class="result-counts">
+<div><small>Guaranteed with this pair</small><strong id="minimum"></strong></div>
+<div><small>Settled with these answers</small><strong id="settled"></strong></div>
+</div>
+<p id="verdict"></p>
+<details id="ticket-comparison">
+<summary>What did the second ticket add?</summary>
+<table aria-label="One ticket compared with both">
+<thead><tr><th scope="col">Recovered</th><th scope="col">Guaranteed</th><th scope="col">With these answers</th></tr></thead>
+<tbody id="request-counts"></tbody>
+</table>
+<p id="joint-lines"></p>
+</details>
+</div>
+<button id="worst-case" type="button">Try a worst-case outcome</button>
+<div id="breakdown" hidden>
+<div class="shipment-list" aria-label="Shipment results">
+<div><b>Linked to a flagged lot</b><span id="linked"></span></div>
+<div><b>Flagged lot ruled out</b><span id="ruled_out"></span></div>
+<div><b>Still unresolved</b><span id="unknown"></span></div>
+</div>
+<p id="known" hidden></p>
+<p id="why"></p>
+<div id="proof-controls">
+<label class="field-label" for="proof-line">Inspect a shipment</label>
+<select id="proof-line" data-focus-line="${shipment}"></select>
+<button id="prove" type="button" aria-expanded="false" aria-controls="proof">Prove it</button>
+</div>
+<section id="proof" tabindex="-1" aria-label="Shipment evidence" hidden></section>
+</div>
+</div>
+</div>
+<h2 id="overview-heading" hidden>Why did ${shipment} change?</h2>
+<section class="panel original" id="original-trace" aria-label="Original register trace">${original}</section>
+<section class="panel corrected" id="corrected-trace" aria-label="Corrected register trace">${corrected}</section>
+<button id="replay" type="button" hidden></button>
+</fieldset>
+<section class="outcomes" hidden>
+<h2>${outcome_heading}</h2>
+${outcomes}
+</section>
+</main>
+<script type="application/json" id="source-rows">${source_rows}</script>
+<script type="application/json" id="rounds">${drill_data}</script>
+<script>
+"use strict";
+const rounds = JSON.parse(document.getElementById("rounds").textContent);
+const get = id => document.getElementById(id);
+const sourceRows = JSON.parse(get("source-rows").textContent);
+let round;
+let choice;
+
+function closeProof() {
+  get("proof").replaceChildren();
+  get("proof").hidden = true;
+  get("prove").setAttribute("aria-expanded", "false");
+  get("prove").textContent = "Prove it";
+}
+
+function resetEvidence() {
+  closeProof();
+  get("proof-line").replaceChildren();
+  get("register").classList.remove("answered");
+}
+
+function selectRound(id) {
+  resetEvidence();
+  round = rounds[id];
+  choice = null;
+  get("ticket-comparison").open = false;
+  get(id).checked = true;
+  get("register").classList.remove("played");
+  get("pairs").replaceChildren();
+  get("answers").replaceChildren();
+  get("pair-summary").textContent = "";
+  for (const id of ["explore", "reading", "result", "breakdown", "overview-heading", "replay"]) get(id).hidden = true;
+  document.querySelector(".outcomes").hidden = true;
+  const example = round.options[0].cases[0];
+  const count = example.settled + example.unknown.length;
+  renderManifest(id, count);
+  markTickets([]);
+  round.options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option.pair.join(" + ");
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", () => selectPair(option, button));
+    get("pairs").append(button);
+  });
+  get("replay").textContent = id === "before" ? "Apply correction and play again" : "Replay original register";
+}
+
+function renderManifest(id, unresolved) {
+  const focusLine = get("proof-line").dataset.focusLine;
+  const linesByBatch = new Map(round.batches.map(batch => [batch.batch, []]));
+  for (const [line, route] of Object.entries(round.proof.worlds[0].routes)) {
+    const batch = round.proof.paths[route].lots.at(-1);
+    linesByBatch.get(batch).push(line);
+  }
+  const corrected = id === "after";
+  get("register-name").textContent = corrected ? "Corrected register" : "Original register";
+  const lanes = get("lanes");
+  lanes.replaceChildren();
+  for (const [batch, lines] of linesByBatch) {
+    const lane = element("div", "");
+    lane.className = "lane";
+    const group = element("ul", "");
+    group.setAttribute("aria-label", "Shipments from " + batch);
+    for (const line of lines.sort()) {
+      const tag = element("li", line);
+      if (line === focusLine) tag.className = "focus-line";
+      group.append(tag);
+    }
+    lane.append(element("b", batch), group);
+    lanes.append(lane);
+  }
+  const oldBatch = get("before").labels[0].querySelector("b").textContent;
+  const newBatch = get("after").labels[0].querySelector("b").textContent;
+  get("manifest").textContent = corrected
+    ? focusLine + " moved from " + oldBatch + " to " + newBatch + ". " + unresolved + " unresolved."
+    : unresolved + " unresolved before opening the tickets.";
+}
+
+function markTickets(pair) {
+  for (const row of document.querySelectorAll(".tickets tbody tr")) {
+    row.classList.toggle("requested", pair.includes(row.cells[0].textContent));
+  }
+}
+
+function selectPair(option, button) {
+  resetEvidence();
+  choice = option;
+  get("ticket-comparison").open = false;
+  markTickets(option.pair);
+  const best = Math.max(...round.options.map(candidate => candidate.minimum));
+  const leaders = round.options.filter(candidate => candidate.minimum === best);
+  const otherLeaders = leaders.filter(candidate => candidate !== choice)
+    .map(candidate => candidate.pair.join(" + ")).join(", ");
+  if (choice.minimum < best) {
+    get("verdict").textContent = otherLeaders + " can guarantee " + best + ".";
+  } else if (otherLeaders) {
+    get("verdict").textContent = "Your pair ties for the highest guarantee with " + otherLeaders + ".";
+  } else {
+    get("verdict").textContent = "Your pair has the highest guarantee in this register.";
+  }
+  for (const pair of get("pairs").children) pair.setAttribute("aria-pressed", String(pair === button));
+  get("pair-summary").textContent = option.pair.join(" + ") + " guarantees " + option.minimum +
+    " settled lines across all four answer combinations.";
+  get("register").classList.add("played");
+  get("explore").hidden = false;
+  get("reading").hidden = false;
+  get("overview-heading").hidden = false;
+  get("breakdown").hidden = true;
+  get("result").hidden = true;
+  get("replay").hidden = false;
+  document.querySelector(".outcomes").hidden = !get("after").checked;
+  get("answers").replaceChildren(new Option("Choose two answers", ""));
+  option.cases.forEach((entry, index) => {
+    const label = option.pair.map((ticket, i) => ticket + " = " + (entry.answers[i] ? "yes" : "no")).join(" · ");
+    get("answers").add(new Option(label, index));
+  });
+}
+
+function compareRecoveredTickets(entry) {
+  const rows = get("request-counts");
+  rows.replaceChildren();
+  const settledAlone = new Set();
+  function addRow(label, guaranteed, observed) {
+    const row = element("tr", "");
+    const heading = element("th", label);
+    heading.scope = "row";
+    row.append(heading, element("td", guaranteed), element("td", observed));
+    rows.append(row);
+  }
+  choice.pair.forEach((ticket, index) => {
+    const single = round.singles[ticket];
+    const reply = single.cases.find(c => c.answers[0] === entry.answers[index]);
+    for (const line of [...reply.linked, ...reply.ruled_out]) settledAlone.add(line);
+    addRow(answerText(ticket, entry.answers[index]), single.minimum, reply.settled);
+  });
+  addRow("Both tickets", choice.minimum, entry.settled);
+  const joint = [...entry.linked, ...entry.ruled_out].filter(line => !settledAlone.has(line)).sort();
+  get("joint-lines").textContent = joint.length
+    ? "Only the two answers together settle " + joint.join(", ") + "."
+    : "For these replies, each settled shipment can already be explained by a single ticket.";
+  if (!entry.settled) get("joint-lines").textContent = entry.unknown.length
+    ? "These answers settle none of the open shipments."
+    : "Every shipment was already settled before either reply.";
+}
+
+get("answers").addEventListener("change", event => {
+  resetEvidence();
+  const index = event.target.value;
+  document.querySelector(".outcomes").hidden = index !== "" || !get("after").checked;
+  get("result").hidden = index === "";
+  get("breakdown").hidden = index === "";
+  if (index === "") return;
+  const entry = choice.cases[Number(index)];
+  get("register").classList.add("answered");
+  const scored = new Set([...entry.unknown, ...entry.linked, ...entry.ruled_out]);
+  const known = Object.keys(round.proof.worlds[0].routes).filter(line => !scored.has(line)).sort();
+  get("known").hidden = known.length === 0;
+  get("known").textContent = "Already settled before requesting tickets · " + known.join(", ");
+  for (const line of [...scored, ...known]) {
+    get("proof-line").add(new Option(line, line));
+  }
+  get("proof-controls").hidden = get("proof-line").length === 0;
+  if ([...get("proof-line").options].some(o => o.value === get("proof-line").dataset.focusLine)) {
+    get("proof-line").value = get("proof-line").dataset.focusLine;
+  }
+  compareRecoveredTickets(entry);
+  const total = entry.settled + entry.unknown.length;
+  get("minimum").textContent = choice.minimum + " of " + total;
+  get("settled").textContent = entry.settled + " of " + total;
+  const remaining = new Set(round.options.flatMap(option => option.pair).filter(t => !choice.pair.includes(t)));
+  get("why").textContent = entry.unknown.length
+    ? "The unresolved lines can still change across possible answers to the remaining tickets (" + [...remaining].join(", ") + ")."
+    : "The recovered answers determine every previously unresolved line.";
+  if (total === 0) get("why").textContent = "Every shipment was already settled before you requested tickets.";
+  for (const key of ["linked", "ruled_out", "unknown"]) {
+    const group = get(key);
+    group.replaceChildren();
+    if (!entry[key].length) group.textContent = "None";
+    for (const line of entry[key]) {
+      const button = element("button", line);
+      button.type = "button";
+      button.setAttribute("aria-label", "Inspect shipment " + line);
+      button.addEventListener("click", () => {
+        get("proof-line").value = line;
+        showProof();
+        get("proof").focus();
+      });
+      group.append(button);
+    }
+  }
+});
+get("worst-case").addEventListener("click", () => {
+  const answers = get("answers");
+  answers.value = String(choice.cases.findIndex(entry => entry.settled === choice.minimum));
+  answers.dispatchEvent(new Event("change"));
+});
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function answerText(ticket, value) {
+  return ticket + " = " + (value ? "yes" : "no");
+}
+
+function pathCard(path) {
+  const card = document.createElement("article");
+  const flag = path.flagged ? "Flagged lot" : "Unflagged lot";
+  card.append(element("h4", flag + " · " + path.lots[0]));
+  const missing = path.tickets.flatMap((ticket, i) =>
+    choice.pair.includes(ticket) ? [] : [answerText(ticket, path.answers[i])]);
+  if (missing.length) card.append(element("p", "If " + missing.join(" and ") + "."));
+  const steps = document.createElement("ol");
+  path.tickets.forEach((ticket, i) => {
+    steps.append(element("li", answerText(ticket, path.answers[i]) + " selects " +
+      path.lots[i] + " for " + path.lots[i+1] + "."));
+  });
+  steps.append(element("li", path.lots[path.lots.length-1] + " shipped as " + path.shipment + "."));
+  card.append(steps);
+  const evidence = document.createElement("details");
+  evidence.append(element("summary", "Inspect source rows"));
+  for (const ref of [path.receipt, ...path.records, path.source]) {
+    const fields = Object.entries(sourceRows[ref]).map(([key, value]) => key + " = " + value);
+    const row = element("div", "");
+    row.className = "record";
+    row.append(element("code", ref), document.createTextNode(" · " + fields.join(" · ")));
+    evidence.append(row);
+  }
+  card.append(evidence);
+  return card;
+}
+
+function showProof() {
+  const line = get("proof-line").value;
+  const entry = choice.cases[Number(get("answers").value)];
+  const worlds = round.proof.worlds.filter(w =>
+    choice.pair.every((t, i) => w.answers[t] === entry.answers[i]));
+  const routeIds = new Set(worlds.map(world => world.routes[line]));
+  const paths = [...routeIds].map(id => round.proof.paths[id]);
+  const flags = new Set(paths.map(path => path.flagged));
+  const status = flags.size > 1 ? "unresolved" : flags.has(true) ? "linked" : "ruled out";
+  const proof = get("proof");
+  proof.replaceChildren(element("h3", line + " · " + status));
+  const batch = paths[0].lots.at(-1);
+  const origins = [...new Set(paths.map(path => path.lots[0]))];
+  let reason;
+  if (paths.length === 1) {
+    const path = paths[0];
+    const conditions = path.tickets.map((ticket, i) => answerText(ticket, path.answers[i]));
+    reason = line + " shipped from " + batch + ". ";
+    if (conditions.length) {
+      reason += "With " + conditions.join(" and ") + ", its origin is ";
+    } else {
+      reason += "Its recorded origin is ";
+    }
+    reason += (path.flagged ? "flagged lot " : "unflagged lot ") + origins[0] + ".";
+    if (worlds.length > 1) reason += " The remaining tickets cannot change that origin.";
+  } else if (status === "unresolved") {
+    const flagged = paths.find(path => path.flagged);
+    const clear = paths.find(path => !path.flagged);
+    reason = line + " shipped from " + batch + ". The same recovered answers fit both flagged lot " +
+      flagged.lots[0] + " and unflagged lot " + clear.lots[0] + ".";
+  } else {
+    reason = line + " shipped from " + batch + ". All compatible routes lead to " +
+      (status === "linked" ? "flagged" : "unflagged") + " origins (" + origins.join(", ") + ").";
+  }
+  proof.append(element("p", reason));
+  for (const path of paths) proof.append(pathCard(path));
+  proof.hidden = false;
+  get("prove").setAttribute("aria-expanded", "true");
+  get("prove").textContent = "Hide proof";
+}
+
+get("prove").addEventListener("click", () => get("proof").hidden ? showProof() : closeProof());
+get("proof-line").addEventListener("change", () => {
+  if (!get("proof").hidden) showProof();
+});
+for (const id of ["before", "after"]) get(id).addEventListener("change", () => selectRound(id));
+get("replay").addEventListener("click", () => {
+  const next = get("before").checked ? "after" : "before";
+  selectRound(next);
+  get(next).focus();
+});
+selectRound("before");
+</script>
+</body></html>

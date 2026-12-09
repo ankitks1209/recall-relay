@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice a food recall with your quality team. Choose two missing production tickets, trace the shipments, and check the records behind your decision.">
+  <title>Recall Relay · Food traceability drills</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f5ef;
+      --ink: #17372f;
+      --muted: #495f54;
+      --line: #c3c9bb;
+      --rust: #984322;
+      --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --mono: ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2, h3, .wordmark { font-family: var(--serif); }
+    h1, h2, h3 { font-weight: 500; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #b04f23; outline-offset: 5px; }
+    .wrap { width: min(1240px, calc(100% - clamp(40px, 9vw, 144px))); margin-inline: auto; }
+    .skip { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 8px 16px; transform: translateY(-160%); color: white; background: var(--ink); }
+    .skip:focus { transform: none; }
+    header { border-bottom: 1px solid var(--line); }
+    .mast { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 600; line-height: 1.1; text-decoration: none; }
+    .mark { display: inline-block; position: relative; width: 25px; height: 23px; border: 2px solid; border-radius: 2px; transform: skewY(-8deg); }
+    .mark::before, .mark::after { content: ""; position: absolute; top: 6px; left: 3px; width: 14px; border-top: 2px solid; }
+    .mark::after { top: 12px; width: 8px; }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a { padding-block: 12px; font-size: .9rem; font-weight: 600; text-decoration: none; }
+    nav a:hover, .textlink:hover { text-decoration: underline; text-underline-offset: 5px; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(36px, 6vw, 96px); padding-block: clamp(36px, 5vw, 72px); }
+    .eyebrow, .record, .case-meta { font: .78rem/1.55 var(--mono); }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--rust); }
+    .eyebrow::before { content: ""; width: 28px; border-top: 2px solid; }
+    h1 { margin-block: 24px; font-size: clamp(48px, 5.6vw, 84px); line-height: 1; letter-spacing: -.052em; }
+    h1 em { display: block; font-weight: inherit; }
+    .lede { max-width: 46ch; color: var(--muted); font-size: clamp(1.03rem, 1.3vw, 1.18rem); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+    .primary, .textlink { min-height: 46px; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
+    .primary { justify-content: center; padding: 11px 20px; gap: 20px; border-radius: 4px; background: var(--ink); color: white; }
+    .primary:hover { background: #2c5245; }
+    .play { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid currentColor; }
+    .specimen { background: var(--ink); overflow: hidden; }
+    .specimen img { display: block; width: 100%; height: auto; aspect-ratio: 1.28; object-fit: cover; }
+    .record { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; color: #f8f6eb; }
+    .record b { white-space: nowrap; font-weight: 600; color: #ffd277; }
+    .cases { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(32px, 6vw, 96px); padding-block: clamp(44px, 5vw, 72px); border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(34px, 3.7vw, 52px); line-height: 1.08; letter-spacing: -.04em; }
+    .section-intro p, .demo p { max-width: 39ch; margin-top: 16px; color: var(--muted); }
+    .case { display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+    .case:first-child { border-top: 1px solid var(--line); }
+    .case h3 { font-size: clamp(28px, 2.4vw, 38px); line-height: 1.15; letter-spacing: -.03em; }
+    .case-meta { display: block; margin-bottom: 6px; color: var(--muted); }
+    .case p { color: var(--muted); margin-top: 6px; }
+    .case .arrow { font-size: 1.35rem; }
+    .case:hover h3 { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+    .demo { background: var(--ink); color: var(--paper); }
+    .demo .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-block: clamp(44px, 5vw, 72px); }
+    .demo p { color: #d2ddd3; }
+    .demo video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: #10251f; }
+    .demo .textlink { margin-top: 12px; font-size: .9rem; color: #ffd277; }
+    .demo details { margin-top: 12px; font-size: .92rem; }
+    .demo summary { width: fit-content; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+    .demo details p { max-width: 65ch; margin-top: 8px; }
+    footer .wrap { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px 24px; padding-block: 24px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 760px) {
+      .hero, .cases, .demo .wrap { grid-template-columns: 1fr; gap: 28px; }
+      .mast { min-height: 64px; }
+      .hero { padding-block: 36px; }
+      h1 { font-size: clamp(46px, 9.8vw, 68px); margin-block: 18px; }
+      .actions { margin-top: 20px; }
+      .specimen img { aspect-ratio: 1.75; }
+      .section-intro p, .demo p { max-width: 55ch; }
+    }
+    @media (max-width: 440px) {
+      .mast { gap: 8px; }
+      .wordmark { font-size: 21px; gap: 8px; }
+      .mark { width: 22px; height: 21px; }
+      nav { gap: 12px; }
+      nav a { font-size: .8rem; }
+      .record { padding-inline: 12px; }
+    }
+    @media (max-width: 350px) {
+      .mast { align-items: flex-start; flex-direction: column; gap: 0; padding-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="mast wrap">
+      <a class="wordmark" href="#main"><span class="mark" aria-hidden="true"></span>Recall Relay</a>
+      <nav aria-label="Page navigation">
+        <a href="#exercises">Exercises</a>
+        <a href="#walkthrough">Walkthrough</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Food traceability training</p>
+        <h1 id="hero-title">How far did the <em>flagged lot travel?</em></h1>
+        <p class="lede">A spice lot has been flagged after seven shipments went out. In this mock recall for food quality teams, you can recover two production tickets. Which shipments can you link to the lot, and which can you rule out?</p>
+        <div class="actions">
+          <a class="primary" href="outputs/shipment-comparison.html">Play the spice drill <span aria-hidden="true">→</span></a>
+          <a class="textlink" href="#walkthrough"><span class="play" aria-hidden="true"></span>Watch the walkthrough</a>
+        </div>
+      </div>
+      <figure class="specimen">
+        <img src="assets/spice-sample.webp" alt="A sample of ground spice set on paper receiving records." width="1122" height="1402">
+        <figcaption class="record"><span>Receiving record</span><b>LOT SPICE-17</b></figcaption>
+      </figure>
+    </section>
+    <section class="cases wrap" id="exercises" aria-labelledby="case-title">
+      <div class="section-intro">
+        <h2 id="case-title">Choose an exercise</h2>
+        <p>Ask for two tickets before either answer arrives. Which pair settles the most shipments even in the worst case? Follow the evidence, then try again when a shipping record changes.</p>
+      </div>
+      <div>
+        <a class="case" href="outputs/shipment-comparison.html">
+          <div><span class="case-meta">7 shipments · 3 missing tickets</span><h3>Spice blending</h3><p>Trace a flagged ingredient through a premix and two finished blends.</p></div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="case" href="outputs/cocoa-packing.html">
+          <div><span class="case-meta">8 shipments · 4 missing tickets</span><h3>Cocoa packing</h3><p>Two origins fit a shipment’s records. Can you still rule out the flagged cocoa?</p></div>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+    <section class="demo" id="walkthrough" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div>
+          <h2 id="demo-title">Watch a round</h2>
+          <p>This narrated, 61-second walkthrough shows the spice drill solution. Follow shipment S04 to its source and see why one corrected row changes which tickets to request.</p>
+          <a class="textlink" href="outputs/recall-relay-demo.webm">Open the video file <span aria-hidden="true">↗</span></a>
+        </div>
+        <div>
+          <video controls playsinline preload="metadata" width="1280" height="720" aria-label="Spice drill walkthrough, 61 seconds, with narration">
+            <source src="outputs/recall-relay-demo.webm" type="video/webm">
+          </video>
+          <details>
+            <summary>Read the walkthrough</summary>
+            <p>In the original spice register, tickets A and B each guarantee zero shipments alone. Together they guarantee four. If both say yes, SPICE-17 went into PREMIX-4, then into BLEND-8, which shipped as S01 through S04.</p>
+            <p>A corrected shipping row moves S04 to BLEND-9. Now A and B guarantee three shipments. Pairing either one with C guarantees four. The saved Relate graph traces S04 to BLEND-9 and identifies row 2 of the correction as the evidence.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Recall Relay · Fictional tabletop exercises</span><span>Built with Relate by Neo4j</span></div></footer>
+</body>
+</html>
