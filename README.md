@@ -1,24 +1,22 @@
 # Recall Relay
 
-Seven shipments might contain a flagged spice lot. Your team can retrieve two missing production tickets. Which two guarantee the most answers about those shipments, even if the tickets come back with the least helpful combination of answers?
+A spice lot is flagged after seven shipments have left. Your quality team can recover two missing production tickets before either reply arrives. Which two let you determine the status of the most shipments, even if the answers are the least helpful ones you could get?
 
-Recall Relay is for a quality lead running a tabletop exercise. In product-tracing pilots, the Institute of Food Technologists found that gaps in the records connecting incoming ingredients to finished products could widen an investigation. This drill lets a trainee practice explaining which shipments the available evidence can settle. [IFT product-tracing pilot report for FDA, p. 100](https://www.fda.gov/files/food/published/PilotProjectsforImprovingProductTracing.pdf#page=100)
+**[Play the spice drill](https://ankitks1209.github.io/recall-relay/outputs/shipment-comparison.html)** · [Watch the 61-second walkthrough](https://ankitks1209.github.io/recall-relay/#walkthrough) · [Explore both exercises](https://ankitks1209.github.io/recall-relay/)
 
-## Play the drill
+Recall Relay is a tabletop exercise for food quality teams. A shipment is *settled* when the records either link it to the flagged lot or rule out that link. In product-tracing pilots, the Institute of Food Technologists found that gaps between incoming ingredients and finished products could widen an investigation. The drill gives trainees practice defending a decision with the underlying records. [IFT product-tracing pilot report, p. 100](https://www.fda.gov/files/food/published/PilotProjectsforImprovingProductTracing.pdf#page=100)
 
-On GitHub, choose **Code → Download ZIP** and extract it, or clone the repository. Open **[index.html](index.html)** from the downloaded folder in your browser. The landing page introduces the exercise and links to both playable cases and the walkthrough. Choose **Play the spice drill** to begin. Both drills run offline with JavaScript enabled. You can also open the [spice drill](outputs/shipment-comparison.html) directly.
+## Follow one shipment
 
-1. Read the shipping manifest to see which shipments left each batch. The highlighted line is the one affected by the correction. Read what each ticket can tell you. Choose two to request together.
-2. Pick the answers you received, or choose **Try a worst-case outcome**. Compare the guaranteed count with the count settled by those answers. A shipment is **settled** when the evidence either links it to the flagged lot or rules that connection out.
-3. Select a shipment number in the results to open its proof. You can also choose a shipment under **Inspect a shipment** and select **Prove it**. Expand **Inspect source rows** to see the records behind each possible origin.
-4. Open **What did the second ticket add?** to compare the pair with each ticket alone, holding the replies fixed. In the original register, try A+B with both answers set to yes. Each answer alone leaves S01–S04 open. Together they establish the path from SPICE-17 through PREMIX-4 and BLEND-8 to those four shipments.
-5. Select **Apply correction and play again**. One shipping row has changed. Choose a pair, then compare the original and corrected guarantees side by side.
+1. In the original spice register, choose **A+B** and set both replies to **yes**. A identifies the ingredient in PREMIX-4. B identifies the premix used for BLEND-8. Open **What did the second ticket add?** to see which shipment decisions needed both records.
+2. Select **S04** and expand **Inspect source rows**. Follow SPICE-17 through PREMIX-4 and BLEND-8 to the shipment. Use **Try a worst-case outcome** to see what the pair can guarantee across all definitive replies.
+3. Choose **Apply correction and play again**. S04 now ships from BLEND-9. Compare the scores for the two registers. A+B falls from four guaranteed decisions to three. A+C and B+C now tie at four.
 
-The [61-second narrated walkthrough](outputs/recall-relay-demo.webm) uses captures of the working drill to show the two tickets together, S04’s evidence and the changed recommendation. It ends with output from querying the saved Relate graph. Play the drill first if you want to make your own choice.
+To play offline, clone the repository or extract its ZIP, then open [index.html](index.html) in a browser with JavaScript enabled. Both exercises and the [narrated video](outputs/recall-relay-demo.webm) are included. Python is needed to query the saved graph or build a new exercise.
 
 ## Run a different exercise
 
-Open the [cocoa-packing drill](outputs/cocoa-packing.html). Eight shipments left four batches. A quality lead can ask the group which two records to retrieve and whether the origin of every shipment must be known to settle its flagged-lot status. After playing, inspect P08 and explain why ticket D contributes zero to the guarantee.
+Open the [cocoa-packing drill](https://ankitks1209.github.io/recall-relay/outputs/cocoa-packing.html). Eight shipments left four batches. A quality lead can ask the group which two records to retrieve and whether the origin of every shipment must be known to settle its flagged-lot status. After playing, inspect P08 and explain why ticket D contributes zero to the guarantee.
 
 To prepare a variation, copy the [cocoa-packing records](examples/cocoa-packing/) into a new folder. Edit the four CSVs and build a separate offline handout after the Python setup below.
 
@@ -31,7 +29,7 @@ For example, change the corrected batch in the P05 row to ROAST-1. Rebuild and p
 
 ## Reproduce the result
 
-Run from the extracted project directory. The commands below use a macOS or Linux shell and Python 3.10 or newer. The pinned dependency is embedded Relate. The offline drill itself requires only a browser.
+Run these commands from the repository root or the extracted project directory. The commands below use a macOS or Linux shell and Python 3.10 or newer. The only listed dependency is `relate-db==1.2.0`. The offline drill itself requires only a browser.
 
 ~~~sh
 python3 -m venv .venv
