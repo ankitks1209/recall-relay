@@ -1,0 +1,67 @@
+<section id="live-s04" aria-labelledby="live-title" style="border-top:2px solid var(--ink); padding-top:24px; margin-top:24px">
+<h2 id="live-title">Change the batch for S04</h2>
+<p class="intro">In a separate copy of the spice register, choose a batch for S04. Relate will trace all seven shipments in your browser and recalculate what each ticket pair guarantees.</p>
+<div id="live-controls" hidden>
+<label class="field-label" for="live-batch">Which batch shipped as S04?</label>
+<select id="live-batch">
+<option>BLEND-8</option><option>BLEND-9</option><option>SPICE-18</option>
+</select>
+<button id="live-run" type="button">Run live query</button>
+</div>
+<p id="live-offline"><a href="https://ankitks1209.github.io/recall-relay/outputs/shipment-comparison.html#live-s04">Open the live experiment online</a>, or serve the project folder locally to run it in this browser.</p>
+<p id="live-status" class="note" role="status"></p>
+<div id="live-result" hidden>
+<h3>Newly settled shipments guaranteed per pair</h3>
+<ul class="scores" id="live-scores"></ul>
+<h3>Possible paths to S04</h3>
+<ul id="live-paths"></ul>
+</div>
+</section>
+<script>
+(() => {
+  if (!["http:", "https:"].includes(location.protocol)) return;
+  const byId = id => document.getElementById(id);
+  const select = byId("live-batch");
+  const button = byId("live-run");
+  const result = byId("live-result");
+  const status = byId("live-status");
+  byId("live-controls").hidden = false;
+  byId("live-offline").hidden = true;
+
+  async function recalculate() {
+    result.hidden = true;
+    select.disabled = button.disabled = true;
+    status.textContent = "Querying the shipment graph…";
+    try {
+      const { scoreBatch } = await import("../assets/live-s04.js");
+      const records = JSON.parse(byId("source-rows").textContent);
+      const { scores, unresolved, lines, paths } = await scoreBatch(select.value, records);
+      const best = Math.max(...scores.map(row => row.score));
+      byId("live-scores").replaceChildren(...scores.map(({ pair, score }) => {
+        const item = document.createElement("li");
+        const count = document.createElement("strong");
+        count.textContent = score;
+        item.append(pair + " ", count);
+        if (score === best) item.append(" · Best pair");
+        return item;
+      }));
+      byId("live-paths").replaceChildren(...paths.map(path => {
+        const item = document.createElement("li");
+        const steps = path.lots.concat("S04").join(" → ");
+        item.textContent = steps + " · " + (path.flagged ? "flagged" : "unflagged") + " origin";
+        return item;
+      }));
+      status.textContent = unresolved + " of " + lines + " shipments unresolved before requesting tickets. " +
+        (paths.every(path => !path.flagged) ? "S04 is already ruled out and contributes zero to each score." : "");
+      result.hidden = false;
+    } catch (error) {
+      status.textContent = "The live query failed. Check the connection and choose Run live query to retry.";
+      console.error("S04 experiment", error);
+    } finally {
+      select.disabled = button.disabled = false;
+    }
+  }
+  button.addEventListener("click", recalculate);
+  select.addEventListener("change", recalculate);
+})();
+</script>

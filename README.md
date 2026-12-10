@@ -14,6 +14,12 @@ Recall Relay is a tabletop exercise for food quality teams. A shipment is *settl
 
 To play offline, clone the repository or extract its ZIP, then open [index.html](index.html) in a browser with JavaScript enabled. Both exercises and the [narrated video](outputs/recall-relay-demo.webm) are included. Python is needed to query the saved graph or build a new exercise.
 
+## Change S04 in a live graph
+
+Choose BLEND-8, BLEND-9 or the received lot SPICE-18. On the first run the browser loads the bundled Relate 1.2.0 WebAssembly engine. Each selection rewrites S04’s shipping edge in a tab-local graph, queries the possible receipt paths, and computes the minimum across each pair’s four replies. The empty request measures shipments already settled, which the display subtracts from each guarantee. Selecting SPICE-18 leaves six unresolved shipments and all three pairs guarantee three. [Run the live S04 experiment](https://ankitks1209.github.io/recall-relay/outputs/shipment-comparison.html#live-s04)
+
+For local use, run `python3 -m http.server 8000 --bind 127.0.0.1` from the project root and open `http://127.0.0.1:8000/outputs/shipment-comparison.html#live-s04`. Both scripted drills also work by opening their files directly. The live experiment loads its engine over HTTP. The release includes the unmodified runtime from [@relate/relate-wasm 1.2.0](https://www.npmjs.com/package/@relate/relate-wasm/v/1.2.0) with its license and notices in `assets/relate-1.2.0/`.
+
 ## Run a different exercise
 
 Open the [cocoa-packing drill](https://ankitks1209.github.io/recall-relay/outputs/cocoa-packing.html). Eight shipments left four batches. A quality lead can ask the group which two records to retrieve and whether the origin of every shipment must be known to settle its flagged-lot status. After playing, inspect P08 and explain why ticket D contributes zero to the guarantee.
@@ -29,7 +35,7 @@ For example, change the corrected batch in the P05 row to ROAST-1. Rebuild and p
 
 ## Reproduce the result
 
-Run these commands from the repository root or the extracted project directory. The commands below use a macOS or Linux shell and Python 3.10 or newer. The only listed dependency is `relate-db==1.2.0`. The offline drill itself requires only a browser.
+Run these commands from the repository root or the extracted project directory. The commands below use a macOS or Linux shell and Python 3.10 or newer. The Python dependency is `relate-db==1.2.0`. The offline drill itself requires only a browser.
 
 ~~~sh
 python3 -m venv .venv
@@ -38,6 +44,8 @@ python3 -m venv .venv
 .venv/bin/python shipment_view.py
 .venv/bin/python -m unittest -v
 ~~~
+
+With Node.js 22.12 or newer installed, the test suite also compares the actual WebAssembly engine with the Python scorer for all three S04 choices and a second, modified register.
 
 The first script imports the fictional [source records](fixtures/), previews the shipping correction, rolls it back and checks that the original result returns. It then applies the correction, commits it, closes the database, and verifies the result through a new read-only connection. To keep your own corrected store, pass `--store ./my-drill` with a new directory name. The second script rebuilds the standalone drill from a separate in-memory graph.
 

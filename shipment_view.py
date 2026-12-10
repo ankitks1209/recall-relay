@@ -185,6 +185,8 @@ def render(folder=FIXTURES):
         original=register_panel(before, shipment), corrected=register_panel(after, shipment, previous=before[1]),
         outcome_heading=outcome_heading, outcomes=outcomes, briefs=briefs,
         flag_brief=flag_brief,
+        live_experiment=(ROOT / "live_s04.html").read_text(encoding="utf-8")
+        if folder.resolve() == FIXTURES.resolve() and shipment == "S04" else "",
         source_rows=json.dumps(sources, separators=(",", ":")).replace("<", r"\u003c"),
         drill_data=json.dumps(rounds, separators=(",", ":")).replace("<", r"\u003c"),
     )
